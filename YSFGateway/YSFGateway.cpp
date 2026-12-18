@@ -330,7 +330,10 @@ int CYSFGateway::run()
 					processDTMF(buffer, dt);
 					processWiresX(buffer, fich, false, wiresXCommandPassthrough); // Remove the assumption that wiresXCommandPassthrough is set
 					reflector = m_wiresX->getReflector(); // reflector may have changed
-					if (m_ysfNetwork != nullptr && m_linkType == LINK_TYPE::YSF && reflector != nullptr && reflector->m_wiresX)
+					// No passthrough: the gateway answers WIRES-X itself, so its commands stay here. Sent on to a
+					// reflector that answers them too (urfd), the two replies overlap on the air
+					if (m_ysfNetwork != nullptr && m_linkType == LINK_TYPE::YSF &&
+					    (!wiresXCommandPassthrough || (reflector != nullptr && reflector->m_wiresX)))
 						m_exclude = (dt == YSF_DT_DATA_FR_MODE);
 				}
 
